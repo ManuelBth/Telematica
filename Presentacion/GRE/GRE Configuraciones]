@@ -1,0 +1,99 @@
+Configuracion del Router 1
+Configuracion basica del router
+
+conf t
+int f0/0
+ip address 10.61.44.1 255.255.255.0
+no sh
+exit
+int s3/0
+ip address 19.172.160.2 255.255.255.252
+no sh
+exit
+ip route 0.0.0.0 0.0.0.0 s3/0
+router eigrp 10
+eigrp router-id 1.1.1.1
+network 10.61.44.0 0.0.0.255
+network 172.26.5.0 0.0.0.255
+exit
+int tunnel 1
+ip address 172.26.5.1 255.255.255.0
+tunnel source Serial3/0
+tunnel destination 205.85.91.2
+tunnel mode gre ip
+tunnel key 6144
+end
+copy running-config startup-config
+
+
+show run | sec eigrp
+
+// ---------------------------------------------------------------------------------------------------- //
+// ---------------------------------------------------------------------------------------------------- //
+// ---------------------------------------------------------------------------------------------------- //
+
+Configuracion del ISP
+
+ena
+conf t
+int s3/0
+ip address 19.172.160.1 255.255.255.252
+no sh
+exit
+int s3/1
+ip address 205.85.91.1 255.255.255.248
+no sh
+exit
+interface loopback 1
+ip address 8.8.8.8 255.255.255.255
+exit
+interface loopback 2
+ip address 98.25.31.1 255.255.255.255
+exit
+end
+copy running-config startup-config
+
+// ---------------------------------------------------------------------------------------------------- //
+// ---------------------------------------------------------------------------------------------------- //
+// ---------------------------------------------------------------------------------------------------- //
+
+Configuracion del Router 2
+Configuracion basica del router
+
+conf t
+int f0/0
+ip address 192.168.61.1 255.255.255.0
+no sh
+exit
+int s3/1
+ip address 205.85.91.2 255.255.255.248
+no sh
+exit
+ip route 0.0.0.0 0.0.0.0 s3/1
+router eigrp 10
+eigrp router-id 2.2.2.2
+network 192.168.61.0 0.0.0.255
+network 172.26.5.0 0.0.0.255
+exit
+int tunnel 1
+ip address 172.26.5.2 255.255.255.0
+tunnel source Serial3/1
+tunnel destination 19.172.160.2
+tunnel mode gre ip
+tunnel key 6144
+end
+copy running-config startup-config
+
+show run | sec eigrp
+
+// ---------------------------------------------------------------------------------------------------- //
+// ---------------------------------------------------------------------------------------------------- //
+// ---------------------------------------------------------------------------------------------------- //
+
+Configuracion de los PC
+
+PC1
+ip 10.61.44.10 255.255.255.0 10.61.44.1
+
+PC2
+ip 192.168.61.44 255.255.255.0 192.168.61.1
